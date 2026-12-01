@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# 运行时数据：缓存、缩略图、addonlist 备份，以及本机路径配置
+data/
+config.json
+
+# 打包产物
+dist/
+build/
+
+# 本机调试脚本（含本机绝对路径）
+_conflict_probe.py
+_enable_probe.py
+_mdmp_modules.py
+_mdmp_probe.py
+
+# 系统垃圾文件
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

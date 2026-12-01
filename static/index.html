@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L4D2 模组管理器</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5a3c'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='14' font-weight='800' text-anchor='middle' fill='%231a0703'%3E4%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">L4D2</div>
+      <div class="brand-text">
+        <strong>模组管理器</strong>
+        <span>Addons Manager</span>
+      </div>
+      <button class="icon-btn sidebar-close" id="sidebarClose" title="关闭">✕</button>
+    </div>
+
+    <nav class="nav" id="nav">
+      <div class="nav-group">
+        <div class="nav-title">状态</div>
+        <button class="nav-item active" data-filter="all">
+          <span class="nav-ico">▦</span><span class="nav-label">全部模组</span><span class="nav-count" data-count="all">0</span>
+        </button>
+        <button class="nav-item" data-filter="enabled">
+          <span class="nav-ico up">●</span><span class="nav-label">已启用</span><span class="nav-count" data-count="enabled">0</span>
+        </button>
+        <button class="nav-item" data-filter="disabled">
+          <span class="nav-ico off">○</span><span class="nav-label">已禁用</span><span class="nav-count" data-count="disabled">0</span>
+        </button>
+        <button class="nav-item" data-filter="conflicts">
+          <span class="nav-ico warn">⚠</span><span class="nav-label">文件冲突</span><span class="nav-count" data-count="conflicts">0</span>
+        </button>
+        <button class="nav-item" data-filter="dupes">
+          <span class="nav-ico">⧉</span><span class="nav-label">疑似重复</span><span class="nav-count" data-count="dupes">0</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">分类</div>
+        <div id="kindNav"></div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">来源</div>
+        <button class="nav-item" data-filter="workshop">
+          <span class="nav-ico">☁</span><span class="nav-label">创意工坊</span><span class="nav-count" data-count="workshop">0</span>
+        </button>
+        <button class="nav-item" data-filter="local">
+          <span class="nav-ico">⌂</span><span class="nav-label">本地文件</span><span class="nav-count" data-count="local">0</span>
+        </button>
+        <button class="nav-item" data-filter="errors">
+          <span class="nav-ico">✖</span><span class="nav-label">读取异常</span><span class="nav-count" data-count="errors">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="disk">
+        <div class="disk-line"><span>占用空间</span><strong id="totalSize">—</strong></div>
+        <div class="disk-line"><span>启用中</span><strong id="enabledSize">—</strong></div>
+      </div>
+      <button class="ghost-btn" id="openRoot">打开 addons 文件夹</button>
+      <div class="path" id="rootPath" title=""></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" title="筛选">☰</button>
+      <div class="search">
+        <span class="search-ico">⌕</span>
+        <input id="search" type="search" placeholder="搜索名称、文件名、作者或工坊 ID…" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+      </div>
+      <div class="topbar-right">
+        <button class="import-btn" id="importBtn" title="导入下载好的模组">
+          <span>⤓</span> 导入模组
+        </button>
+        <select id="sort" title="排序">
+          <option value="name">按名称</option>
+          <option value="size">按体积</option>
+          <option value="date">按更新时间</option>
+          <option value="conflict">按冲突数</option>
+          <option value="kind">按分类</option>
+        </select>
+        <div class="view-toggle" id="viewToggle">
+          <button class="active" data-view="grid" title="网格视图">▦</button>
+          <button data-view="list" title="列表视图">☰</button>
+        </div>
+        <button class="icon-btn" id="refreshBtn" title="重新扫描">⟳</button>
+      </div>
+    </header>
+
+    <div class="notice" id="gameNotice" hidden>
+      <span class="dot"></span>
+      <span class="notice-text">游戏正在运行：修改已写入 <code>addonlist.txt</code>，但引擎只在启动时挂载 VPK，需要重启才会生效。</span>
+      <button class="notice-btn" id="restartGameBtn">重启游戏以应用</button>
+    </div>
+
+    <div class="content" id="content">
+      <div class="subbar" id="subbar" hidden></div>
+      <div class="summary" id="summary"></div>
+      <div class="batchbar" id="batchbar" hidden>
+        <span class="batch-info">已选 <strong id="selCount">0</strong> 个</span>
+        <div class="batch-actions">
+          <button data-batch="select-all">全选</button>
+          <button data-batch="invert">反选</button>
+          <span class="sep"></span>
+          <button data-batch="enable" class="ok">启用</button>
+          <button data-batch="disable">禁用</button>
+          <button data-batch="delete" class="danger">删除</button>
+          <button data-batch="clear">取消</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden>
+        <div class="empty-ico">◌</div>
+        <p>没有匹配的模组</p>
+        <button class="ghost-btn" id="clearFilters">清除筛选条件</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="modal-mask" id="importMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="modal-head">
+      <h2 id="importTitle">导入模组</h2>
+      <span class="modal-sub">先检查内容，再放到正确位置</span>
+      <button class="icon-btn" data-import="close" title="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="import-game-warn" id="importGameWarn" hidden>
+        游戏正在运行：导入的文件要等下次启动游戏才会加载。
+      </div>
+      <div class="import-intro">
+        <p>支持 <b>.vpk</b>、<b>.zip</b>、<b>.7z</b>（内含 VPK 或文件夹式模组）和模组文件夹。也可以直接选一个下载目录，程序会递归找出里面所有模组、逐个校验。</p>
+        <div class="import-actions">
+          <button class="btn-primary" data-import="pick" id="importPickBtn">选择文件…</button>
+          <button class="btn-ghost" data-import="pick-folder" id="importPickFolderBtn">选择文件夹…</button>
+          <button class="btn-ghost" data-import="toggle-paste">或粘贴路径</button>
+        </div>
+        <div class="paste-box" id="pasteBox" hidden>
+          <textarea id="importPaths" rows="3" spellcheck="false" placeholder="每行一个路径，例如：&#10;D:\下载\某模组.zip"></textarea>
+          <button class="btn-ghost" data-import="inspect-paste">检查这些路径</button>
+        </div>
+      </div>
+      <div class="import-list" id="importList"></div>
+    </div>
+    <div class="modal-foot">
+      <label class="chk"><input type="checkbox" id="importMove"> 导入后删除源文件</label>
+      <label class="chk"><input type="checkbox" id="importEnable" checked> 导入后启用</label>
+      <span class="grow"></span>
+      <span class="import-summary" id="importSummary"></span>
+      <button class="btn-primary" id="importRun" disabled>开始导入</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
