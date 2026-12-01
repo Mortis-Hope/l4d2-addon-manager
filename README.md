@@ -7,9 +7,10 @@
 缩略图墙 · 搜索筛选 · 一键启停 · 冲突检测 · 批量导入 · 零依赖 · 完全离线
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)]()
-[![Platform](https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white)]()
-[![Offline](https://img.shields.io/badge/network-offline-lightgrey)]()
+![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Platform](https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white)
+![Offline](https://img.shields.io/badge/network-offline-lightgrey)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ![界面预览](docs/screenshot-grid.png)
 
@@ -233,6 +234,12 @@ python app.py [--addons 路径] [--port 8765] [--no-browser] [--test]
 ## 参与贡献
 
 欢迎提 Issue 反馈问题、贴出判错分类的模组文件名（`--test` 的输出很有用），或者直接 PR。改动前端不需要构建，刷新页面即可；改 Python 重启进程生效。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 Mortis-Hope
+
+可以自由使用、修改、分发（含商业用途），保留版权声明即可。模组本身（VPK 内的模型、贴图、音效等）的版权归各自作者所有，本项目不附带任何游戏素材。
 
 ---
 
